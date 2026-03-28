@@ -1,0 +1,268 @@
+<div class="public-page-wrapper">
+  
+  <nav class="public-nav">
+    <div class="logo"><span class="logo-badge">L</span> Lorie</div>
+    <div class="auth-buttons">
+      <a routerLink="/login" class="btn-auth btn-ghost">Connexion</a>
+      <a routerLink="/register" class="btn-auth btn-primary">Commencer</a>
+    </div>
+  </nav>
+
+  <header class="hero-mini">
+    <div class="hero-content">
+      <label class="hero-label">Plateforme Immobilière Directe</label>
+      <h1>Lorie est là pour votre satisfaction</h1>
+      <p class="slogan-dashboard">"Tu es ton propre agent immobilier"</p>
+      
+      <div class="search-container">
+        <div class="search-inner">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            [(ngModel)]="searchTerm" 
+            (input)="filterOffers()" 
+            placeholder="Une ville, un quartier, un type de bien...">
+          <button class="btn-search-main">Rechercher</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="public-offers-container">
+
+    <section class="about-lorie" *ngIf="!searchTerm">
+      <div class="about-grid">
+        <div class="about-text">
+          <label class="small-label">Pourquoi Lorie ?</label>
+          <h2>Découvrez la révolution immobilière</h2>
+          <p>
+            Lorie est la plateforme de nouvelle génération au Cameroun. 
+            Nous connectons directement propriétaires et locataires, 
+            <strong>sans aucun intermédiaire</strong>. Simple, rapide et 100% sécurisée.
+          </p>
+        </div>
+        <div class="about-stats">
+          <div class="mini-stat"><span>+100</span> Propriétaires</div>
+          <div class="mini-stat"><span>0%</span> Commission</div>
+        </div>
+      </div>
+    </section>
+    
+    <div *ngIf="loading" class="state-msg">
+      <div class="lorie-loader"></div>
+      <p>Sélection des meilleures offres...</p>
+    </div>
+    
+    <div *ngIf="error" class="state-msg error-box">{{ error }}</div>
+
+    <div *ngIf="filteredOffers && filteredOffers.length > 0" class="offers-grid">
+      <div *ngFor="let offer of filteredOffers" class="offer-card">
+        
+        <div class="image-box">
+          <img [src]="offer?.imageUrl || 'assets/placeholder-home.jpg'" [alt]="offer?.titre">
+          <span class="price-tag">{{ offer?.prix | number }} FCFA</span>
+        </div>
+
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="loc-tag">📍 {{ offer?.ville }}</span>
+            <span class="status-pill">Direct Propriétaire</span>
+          </div>
+          
+          <h2 class="offer-title">{{ offer?.titre }}</h2>
+          
+          <p class="desc-text">
+            {{ ((offer?.description || '').length > 90) ? (offer?.description | slice:0:90) + '...' : offer?.description }}
+          </p>
+          
+          <a [routerLink]="['/offers', offer?.id]" class="btn-action-lorie">
+            Voir les détails
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && filteredOffers.length === 0" class="no-data">
+      <div class="no-data-icon">🏢</div>
+      <p>Désolé, aucune annonce ne correspond à "<strong>{{ searchTerm }}</strong>".</p>
+      <button (click)="resetSearch()" class="btn-reset">Voir toutes les annonces</button>
+    </div>
+  </main>
+
+  <footer class="public-footer">
+    <div class="footer-content">
+      <div class="footer-brand">Lorie.</div>
+      <p>© 2026 Lorie App — La révolution de l'immobilier direct au Cameroun.</p>
+      <div class="footer-links">
+        <a href="#">Aide</a> • <a href="#">Contact</a> • <a href="#">Mentions légales</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<style>
+  /* --- VARIABLES CHARTE LORIE --- */
+  :host {
+    --lorie-blue: #2563eb;
+    --lorie-dark: #0f172a;
+    --lorie-bg: #f8fafc;
+    --white: #ffffff;
+    --lorie-slate: #64748b;
+    --shadow-premium: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  }
+
+  .public-page-wrapper {
+    background: var(--lorie-bg);
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  /* --- NAVIGATION & ANIMATIONS BOUTONS --- */
+  .public-nav {
+    height: 80px; background: white; display: flex;
+    justify-content: space-between; align-items: center; padding: 0 6%;
+    position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid #f1f5f9;
+  }
+
+  .logo { font-size: 24px; font-weight: 900; color: var(--lorie-dark); display: flex; align-items: center; gap: 10px; }
+  .logo-badge { background: var(--lorie-blue); color: white; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 20px; }
+
+  .btn-auth { 
+    text-decoration: none; 
+    padding: 12px 26px; 
+    border-radius: 14px; 
+    font-weight: 700; 
+    font-size: 14px; 
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Style Connexion */
+  .btn-ghost { color: var(--lorie-dark); margin-right: 10px; }
+  .btn-ghost:hover { background: #f1f5f9; color: var(--lorie-blue); transform: translateY(-2px); }
+
+  /* Style Inscription (Animation Pulse) */
+  .btn-primary { 
+    background: var(--lorie-blue); 
+    color: white; 
+    box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.3);
+    animation: pulse-blue 3s infinite;
+  }
+
+  .btn-primary:hover { 
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 15px 25px -5px rgba(37, 99, 235, 0.4);
+    background: var(--lorie-dark);
+  }
+
+  /* Effet de brillance au survol */
+  .btn-primary::after {
+    content: ''; position: absolute; top: -50%; left: -60%; width: 20%; height: 200%;
+    background: rgba(255, 255, 255, 0.2); transform: rotate(30deg);
+    transition: all 0.5s; opacity: 0;
+  }
+  .btn-primary:hover::after { left: 120%; opacity: 1; }
+
+  @keyframes pulse-blue {
+    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+    70% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  }
+
+  /* --- HERO SECTION --- */
+  .hero-mini {
+    background: var(--lorie-dark);
+    padding: 100px 20px 160px 20px;
+    text-align: center; color: white;
+  }
+
+  .hero-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; color: var(--lorie-blue); display: block; margin-bottom: 20px; }
+  .hero-mini h1 { font-size: 48px; margin: 0; font-weight: 900; letter-spacing: -2px; line-height: 1.1; }
+
+  .slogan-dashboard {
+    margin: 20px auto; font-size: 26px; font-weight: 700; font-style: italic;
+    color: #000000; background: #ffffff;
+    display: inline-block; padding: 5px 25px; border-radius: 50px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  /* --- RECHERCHE --- */
+  .search-container { margin: 50px auto 0 auto; max-width: 800px; }
+  .search-inner { 
+    display: flex; align-items: center; background: white; padding: 8px; 
+    border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+  }
+  .search-icon { padding-left: 20px; font-size: 18px; }
+  .search-inner input { flex: 1; border: none; padding: 15px; font-size: 16px; outline: none; color: var(--lorie-dark); font-weight: 500; }
+  .btn-search-main {
+    background: var(--lorie-blue); color: white; border: none; padding: 15px 35px;
+    border-radius: 15px; font-weight: 700; cursor: pointer; transition: 0.3s;
+  }
+  .btn-search-main:hover { background: var(--lorie-dark); }
+
+  /* --- CONTENU & GRILLE --- */
+  .public-offers-container { max-width: 1240px; margin: -80px auto 80px auto; padding: 0 20px; position: relative; }
+
+  .about-lorie {
+    background: white; padding: 45px; border-radius: 30px; margin-bottom: 60px;
+    box-shadow: var(--shadow-premium);
+  }
+  .about-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: center; }
+  .small-label { color: var(--lorie-blue); font-weight: 800; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+  .about-text h2 { font-size: 32px; font-weight: 900; color: var(--lorie-dark); margin: 10px 0 20px; }
+  .about-text p { color: var(--lorie-slate); line-height: 1.8; font-size: 17px; }
+  .mini-stat { background: var(--lorie-bg); padding: 15px; border-radius: 15px; margin-bottom: 10px; font-weight: 700; color: var(--lorie-dark); }
+  .mini-stat span { color: var(--lorie-blue); font-size: 20px; display: block; }
+
+  .offers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 40px; }
+  .offer-card {
+    background: var(--white); border-radius: 24px; overflow: hidden;
+    box-shadow: var(--shadow-premium); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid #f1f5f9;
+  }
+  .offer-card:hover { transform: translateY(-15px); border-color: var(--lorie-blue); }
+
+  .image-box { position: relative; height: 240px; overflow: hidden; }
+  .image-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+  .offer-card:hover .image-box img { transform: scale(1.1); }
+  
+  .price-tag {
+    position: absolute; bottom: 20px; right: 20px; background: var(--lorie-dark);
+    color: white; padding: 10px 20px; border-radius: 14px; font-weight: 800;
+  }
+
+  .card-body { padding: 30px; }
+  .loc-tag { color: var(--lorie-blue); font-weight: 800; font-size: 12px; text-transform: uppercase; }
+  .status-pill { font-size: 11px; font-weight: 800; background: #dcfce7; color: #166534; padding: 5px 12px; border-radius: 100px; text-transform: uppercase; float: right; }
+
+  .offer-title { font-size: 22px; color: var(--lorie-dark); font-weight: 800; margin: 15px 0; }
+  .desc-text { color: var(--lorie-slate); font-size: 15px; line-height: 1.6; margin-bottom: 30px; height: 48px; overflow: hidden; }
+
+  .btn-action-lorie {
+    display: block; text-align: center; text-decoration: none;
+    background: var(--lorie-blue); color: white; padding: 16px;
+    border-radius: 16px; font-weight: 700; transition: 0.3s;
+  }
+  .btn-action-lorie:hover { background: var(--lorie-dark); }
+
+  /* --- FOOTER --- */
+  .public-footer { background: white; padding: 60px 20px; text-align: center; border-top: 1px solid #f1f5f9; }
+  .footer-brand { font-size: 28px; font-weight: 900; color: var(--lorie-dark); margin-bottom: 15px; }
+  .footer-links a { color: var(--lorie-slate); text-decoration: none; margin: 0 10px; font-weight: 600; }
+
+  /* --- LOADER --- */
+  .lorie-loader {
+    width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--lorie-blue);
+    border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;
+  }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .hero-mini h1 { font-size: 32px; }
+    .search-inner { flex-direction: column; padding: 15px; }
+    .btn-search-main { width: 100%; margin-top: 10px; }
+  }
+</style>

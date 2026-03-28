@@ -1,0 +1,132 @@
+/* --- Global --- */
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #d7f3e3, #a8e6cf); /* dégradé vert clair → vert moyen */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* --- Conteneur de la carte --- */
+.card {
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 40px 30px;
+  border-radius: 25px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+/* --- Titres --- */
+h2 {
+  color: #2e7d32; /* vert foncé */
+  margin-bottom: 30px;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* --- Inputs & Select --- */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select {
+  width: 100%;
+  padding: 14px 15px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 2px solid #2e7d32;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+input:focus,
+select:focus {
+  border-color: #66bb6a;
+  box-shadow: 0 0 8px #66bb6a;
+}
+
+/* --- Boutons --- */
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #2e7d32, #66bb6a);
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #66bb6a, #2e7d32);
+  transform: translateY(-2px);
+}
+
+/* --- Password toggle --- */
+button.password-toggle {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  color: #555;
+  font-size: 18px;
+  border: none;
+  cursor: pointer;
+}
+
+/* --- Messages --- */
+p.error-message {
+  color: #e53935; /* rouge pour erreur */
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+p.success-message {
+  color: #2e7d32; /* vert pour succès */
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+/* --- Lien secondaire --- */
+p.link {
+  margin-top: 20px;
+  font-weight: 500;
+  color: #4f4f4f;
+}
+
+p.link a {
+  color: #2e7d32;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+p.link a:hover {
+  text-decoration: underline;
+}
+
+/* --- Icônes intégrées aux inputs --- */
+.input-icon {
+  position: relative;
+}
+
+.input-icon svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888;
+  width: 18px;
+  height: 18px;
+}
+.input-icon input {
+  padding-left: 40px;
+}

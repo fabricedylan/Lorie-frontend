@@ -1,0 +1,69 @@
+<div class="min-h-screen flex items-center justify-center bg-[#0f172a] p-4 relative overflow-hidden">
+  
+  <div class="absolute top-6 left-6 z-10">
+    <a routerLink="/" class="group flex items-center space-x-2 bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-2 rounded-xl transition-all duration-300">
+      <span class="text-white group-hover:-translate-x-1 transition-transform duration-300">←</span>
+      <span class="text-slate-300 text-xs font-bold tracking-wide uppercase">Accueil</span>
+    </a>
+  </div>
+
+  <div class="absolute -top-24 -left-24 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl"></div>
+
+  <div class="bg-white shadow-2xl rounded-[2.5rem] p-10 w-full max-w-sm border border-white/5 transition-all relative">
+    
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-600 text-white rounded-2xl mb-4 shadow-xl shadow-blue-500/30">
+        <span class="text-2xl font-black italic">L</span>
+      </div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Connexion</h2>
+      <p class="text-slate-400 mt-2 text-xs font-medium">Heureux de vous revoir sur Lorie.</p>
+    </div>
+
+    <form (ngSubmit)="login()" #loginForm="ngForm" class="space-y-5">
+      <div class="space-y-1.5">
+        <label class="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 ml-1">Email</label>
+        <input 
+          type="email" 
+          [(ngModel)]="credentials.email" 
+          name="email" 
+          placeholder="votre@email.com"
+          required
+          class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm font-medium"
+        >
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 ml-1">Mot de passe</label>
+        <div class="relative">
+          <input 
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="credentials.password" 
+            name="password" 
+            placeholder="••••••••"
+            required
+            class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm font-medium"
+          >
+          <button type="button" (click)="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-blue-500 transition-all text-lg">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <button 
+        type="submit" 
+        [disabled]="loading || !loginForm.valid"
+        class="w-full bg-blue-600 text-white rounded-2xl py-4 font-black text-sm hover:bg-blue-700 hover:shadow-2xl hover:shadow-blue-500/40 hover:-translate-y-0.5 active:scale-[0.98] transition-all disabled:bg-slate-100 disabled:text-slate-300 flex items-center justify-center space-x-3 mt-4"
+      >
+        <span *ngIf="loading" class="animate-spin">⏳</span>
+        <span>{{ loading ? 'Chargement...' : 'Se connecter' }}</span>
+      </button>
+    </form>
+
+    <div class="mt-10 text-center pt-8 border-t border-slate-50">
+      <p class="text-slate-400 text-xs font-medium">
+        Pas encore membre ? 
+        <a routerLink="/register" class="text-blue-600 font-black hover:text-blue-700 transition-colors ml-1">S'inscrire</a>
+      </p>
+    </div>
+  </div>
+</div>

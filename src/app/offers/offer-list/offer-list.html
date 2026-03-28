@@ -1,0 +1,251 @@
+<div class="offers-container">
+  <div class="nav-top">
+    <button class="btn-back" (click)="router.navigate(['/dashboard'])">
+      <span class="back-icon">←</span> Retour au Dashboard
+    </button>
+  </div>
+
+  <div class="header-section">
+    <label class="section-badge">Inventaire</label>
+    <h1>Catalogue des Offres</h1>
+  </div>
+
+  <div *ngIf="offers.length === 0" class="no-offers">
+    <div class="no-data-icon">📁</div>
+    <p>Aucune offre disponible pour le moment.</p>
+  </div>
+
+  <div class="offers-grid">
+    <div *ngFor="let offer of offers" class="offer-card">
+      
+      <div class="image-wrapper" *ngIf="offer.imageUrl">
+        <img [src]="offer.imageUrl" alt="{{ offer.titre }}" class="offer-image">
+        <span class="price-badge">{{ offer.prix | number }} FCFA</span>
+      </div>
+
+      <div class="card-body">
+        <span class="city-tag">📍 {{ offer.ville }}</span>
+        <h2>{{ offer.titre }}</h2>
+        <p class="description">{{ offer.description }}</p>
+
+        <div class="buttons">
+          <button *ngIf="offer.id !== undefined" (click)="goToDetails(offer.id!)" class="btn details">Détails</button>
+          <button *ngIf="offer.id !== undefined" (click)="goToEdit(offer.id!)" class="btn edit">Modifier</button>
+          <button *ngIf="offer.id !== undefined" (click)="deleteOffer(offer.id!)" class="btn delete">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* --- VARIABLES LORIE --- */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&family=Inter:wght@400;600;700;800&display=swap');
+
+:host {
+  --lorie-blue: #2563eb;
+  --lorie-dark: #0f172a;
+  --lorie-slate: #64748b;
+  --lorie-bg: #f8fafc;
+  --white: #ffffff;
+  --radius-card: 24px;
+  --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+/* Conteneur principal */
+.offers-container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: 'Inter', sans-serif;
+  background: var(--lorie-bg);
+  min-height: 100vh;
+}
+
+/* --- NAVIGATION RETOUR --- */
+.nav-top {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.btn-back {
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-weight: 700;
+  color: var(--lorie-slate);
+  cursor: pointer;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.btn-back:hover {
+  background: var(--lorie-dark);
+  color: white;
+  border-color: var(--lorie-dark);
+  transform: translateX(-5px);
+}
+
+.header-section {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.section-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--lorie-blue);
+  background: #eff6ff;
+  padding: 6px 14px;
+  border-radius: 10px;
+}
+
+.offers-container h1 {
+  margin-top: 15px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 2.25rem;
+  font-weight: 900;
+  color: var(--lorie-dark);
+  letter-spacing: -1.5px;
+}
+
+.no-offers {
+  text-align: center;
+  padding: 60px;
+  background: white;
+  border-radius: var(--radius-card);
+  border: 2px dashed #e2e8f0;
+  color: var(--lorie-slate);
+}
+.no-data-icon { font-size: 40px; margin-bottom: 10px; opacity: 0.5; }
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+/* --- CARTE STYLE LORIE --- */
+.offer-card {
+  background-color: var(--white);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid #f1f5f9;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.offer-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1);
+  border-color: var(--lorie-blue);
+}
+
+.image-wrapper {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.offer-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.offer-card:hover .offer-image {
+  transform: scale(1.1);
+}
+
+.price-badge {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  background: var(--lorie-dark);
+  color: white;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.card-body {
+  padding: 25px;
+  text-align: left;
+}
+
+.city-tag {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--lorie-blue);
+  letter-spacing: 1px;
+}
+
+.offer-card h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--lorie-dark);
+  margin: 10px 0;
+  line-height: 1.3;
+}
+
+.description {
+  color: var(--lorie-slate);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --- BOUTONS --- */
+.buttons {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn {
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: 0.3s;
+}
+
+.btn.details { 
+  background-color: var(--lorie-blue); 
+  color: white;
+  grid-column: span 2; 
+}
+.btn.details:hover { background-color: #1d4ed8; transform: translateY(-2px); }
+
+.btn.edit { 
+  background-color: #f8fafc; 
+  color: var(--lorie-dark);
+  border: 1px solid #e2e8f0;
+}
+.btn.edit:hover { background-color: #f1f5f9; }
+
+.btn.delete { 
+  background-color: #fef2f2; 
+  color: #ef4444; 
+}
+.btn.delete:hover { background-color: #fee2e2; }
+</style>

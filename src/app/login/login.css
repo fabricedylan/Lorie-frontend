@@ -1,0 +1,61 @@
+/* Conteneur du formulaire */
+form {
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 40px 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  text-align: center;
+}
+
+/* Titre */
+h2 {
+  color: #2e7d32; /* vert foncé */
+  margin-bottom: 25px;
+  font-size: 26px;
+}
+
+/* Inputs */
+input[type="email"],
+input[type="password"] {
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  border: 2px solid #2e7d32; /* vert */
+  outline: none;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+  border-color: #66bb6a; /* vert clair */
+  box-shadow: 0 0 8px #66bb6a;
+}
+
+/* Bouton */
+button {
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #2e7d32, #66bb6a); /* dégradé vert */
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #66bb6a, #2e7d32); /* dégradé vert inversé */
+  transform: translateY(-2px);
+}
+
+/* Message de connexion */
+p {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #2e7d32; /* vert */
+}

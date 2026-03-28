@@ -1,0 +1,72 @@
+.dashboard-container {
+  max-width: 800px;
+  margin: auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.title {
+  text-align: center;
+  color: #2c3e50;
+}
+
+.stats {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.recent-section {
+  margin-bottom: 30px;
+}
+
+.offer-list {
+  list-style: none;
+  padding: 0;
+}
+
+.offer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8f9fa;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+
+.btn-view {
+  background: #3498db;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-view:hover {
+  background: #2980b9;
+}
+
+.actions .link {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.actions .link:hover {
+  text-decoration: underline;
+}
+
+.btn-logout {
+  display: block;
+  margin: 20px auto;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: #c0392b;
+}

@@ -1,0 +1,87 @@
+<div class="min-h-screen bg-[#0f172a] p-4 md:p-8 font-sans flex justify-center items-start">
+  <div class="bg-white shadow-2xl rounded-[2rem] w-full max-w-4xl overflow-hidden border border-white/5 transition-all">
+    
+    <div class="p-6 md:p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center space-x-4">
+        <div class="inline-flex items-center justify-center w-12 h-12 bg-blue-600 text-white rounded-2xl shadow-lg shadow-blue-500/20">
+          <span class="text-xl font-bold">L</span>
+        </div>
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ offer.titre }}</h2>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="inline-block w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Annonce Disponible</span>
+          </div>
+        </div>
+      </div>
+      <button (click)="router.navigate(['/dashboard'])" class="text-slate-400 hover:text-blue-600 transition-all font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+        <span class="text-lg">←</span> Dashboard
+      </button>
+    </div>
+
+    <div class="p-6 md:p-8 flex flex-col lg:flex-row gap-8">
+      
+      <div class="lg:w-1/2 space-y-6">
+        <div class="relative rounded-[2rem] overflow-hidden shadow-2xl group border border-slate-100 h-80 md:h-[400px]">
+          <img *ngIf="offer.imageUrl" [src]="offer.imageUrl" [alt]="offer.titre" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+          <div class="absolute bottom-4 right-4 bg-blue-600 text-white px-6 py-3 rounded-2xl font-black text-xl shadow-xl shadow-blue-600/30">
+            {{ offer.prix | number }} <span class="text-xs font-normal">FCFA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:w-1/2 space-y-6">
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">📍 Ville</span>
+            <span class="text-slate-900 font-bold">{{ offer.ville }}</span>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">📌 Adresse</span>
+            <span class="text-slate-900 font-bold truncate">{{ offer.adresse }}</span>
+          </div>
+        </div>
+
+        <div class="p-6 bg-slate-50 rounded-[1.5rem] border border-slate-100">
+          <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">📝 À propos de ce bien</span>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            {{ offer.description }}
+          </p>
+        </div>
+
+        <div class="pt-4">
+          <div *ngIf="!showContactForm">
+            <button (click)="toggleContactForm()" class="w-full bg-slate-900 text-white rounded-2xl py-4 font-bold text-sm hover:bg-black transition-all shadow-xl shadow-slate-900/10 flex justify-center items-center gap-3">
+              <span>✉️ Contacter le propriétaire</span>
+            </button>
+          </div>
+
+          <div *ngIf="showContactForm" class="bg-blue-50/50 p-6 rounded-[1.5rem] border border-blue-100 space-y-4 animate-in slide-in-from-bottom-4 duration-500">
+            <h3 class="text-sm font-bold text-blue-900 uppercase tracking-tight">Envoyer un message</h3>
+            <textarea 
+              [(ngModel)]="contactMessage" 
+              placeholder="Bonjour, je suis intéressé par votre annonce..."
+              rows="4"
+              class="w-full p-4 bg-white border border-blue-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400/20 focus:border-blue-400 text-sm resize-none">
+            </textarea>
+            <div class="flex gap-3">
+              <button (click)="toggleContactForm()" class="flex-1 py-3 bg-white text-slate-500 rounded-xl font-bold text-xs border border-slate-100 hover:bg-slate-50 transition-all">
+                Annuler
+              </button>
+              <button (click)="sendSimulation()" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold text-xs hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20">
+                Envoyer
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="bg-slate-50/50 p-6 text-center border-t border-slate-50">
+      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Lorie Immobilier • Connecté en direct</p>
+    </div>
+
+  </div>
+</div>
