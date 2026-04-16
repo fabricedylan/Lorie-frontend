@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterModule, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms'; // ⬅️ Ajout indispensable pour le ngModel
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../auth/auth';
 import { Offer } from '../model/offer.model';
 import { OfferService } from '../offers/offer';
@@ -9,21 +9,27 @@ import { OfferService } from '../offers/offer';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule], // ⬅️ Ajout de FormsModule ici
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css']
 })
 export class DashboardComponent implements OnInit {
 
+  // --- États de l'interface ---
   userName: string = '';
-  searchTerm: string = ''; // ⬅️ Variable pour la barre de recherche
+  searchTerm: string = '';
+  isMenuOpen: boolean = false; // Pour le menu mobile
+  chargement: boolean = true;
 
-  offers: Offer[] = [];
-  recentOffers: Offer[] = [];
+  // --- Données ---
+  offers: Offer[] = [];         // Toutes les offres du serveur
+  filteredOffers: Offer[] = []; // Offres après filtrage
+  recentOffers: Offer[] = [];   // Offres visibles sur la page actuelle
+  
+  // --- Pagination ---
   totalOffers: number = 0;
   currentPage: number = 0;
   totalPages: number = 1;
-  pages: number[] = [];
   pageSize: number = 6;
 
   private uploadsUrl: string = 'http://localhost:8080/uploads/';
@@ -39,64 +45,94 @@ export class DashboardComponent implements OnInit {
     this.loadDashboardData();
   }
 
+  /**
+   * Charge les données depuis le backend Spring Boot
+   */
   loadDashboardData() {
+    this.chargement = true;
     this.offerService.getAllOffers().subscribe({
       next: (data) => {
         this.offers = data.map((offer: any) => {
           if (offer.image) {
             offer.imageUrl = this.uploadsUrl + offer.image;
           }
+          // On s'assure que le statut existe pour l'affichage des badges
+          if (!offer.statut) offer.statut = 'en_attente'; 
           return offer;
         });
-        this.totalOffers = this.offers.length;
-        this.totalPages = Math.ceil(this.totalOffers / this.pageSize);
-        this.pages = Array.from(Array(this.totalPages).keys());
-        this.updateVisibleOffers();
+        
+        this.applyFilterAndPagination();
+        this.chargement = false;
       },
-      error: (err) => console.error("❌ Erreur :", err)
+      error: (err) => {
+        console.error("❌ Erreur de chargement :", err);
+        this.chargement = false;
+      }
     });
   }
 
-  // ✅ Nouvelle méthode pour filtrer les annonces en temps réel
-  filterDashboard() {
+  /**
+   * Logique combinée de filtrage et de pagination
+   */
+  applyFilterAndPagination() {
     const term = this.searchTerm.toLowerCase().trim();
     
-    // On filtre à partir du tableau complet 'offers'
-    const filtered = this.offers.filter(offer => 
+    // 1. Filtrage
+    this.filteredOffers = this.offers.filter(offer => 
       offer.titre?.toLowerCase().includes(term) || 
       offer.ville?.toLowerCase().includes(term)
     );
 
-    // On met à jour la pagination en fonction des résultats trouvés
-    this.totalOffers = filtered.length;
+    // 2. Mise à jour des compteurs
+    this.totalOffers = this.filteredOffers.length;
     this.totalPages = Math.ceil(this.totalOffers / this.pageSize) || 1;
-    this.currentPage = 0; // On revient à la première page pour voir les résultats
-    
+
+    // 3. Découpage pour la page actuelle (Slice)
     const startIndex = this.currentPage * this.pageSize;
-    this.recentOffers = filtered.slice(startIndex, startIndex + this.pageSize);
+    this.recentOffers = this.filteredOffers.slice(startIndex, startIndex + this.pageSize);
   }
 
-  updateVisibleOffers() {
-    const startIndex = this.currentPage * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    // On utilise 'offers' par défaut, ou on pourrait intégrer la logique de filtre ici
-    this.recentOffers = this.offers.slice(startIndex, endIndex);
+  /**
+   * Déclanché à chaque saisie dans la barre de recherche
+   */
+  filterDashboard() {
+    this.currentPage = 0; // Réinitialise à la première page lors d'une recherche
+    this.applyFilterAndPagination();
   }
 
+  /**
+   * Gestion du changement de page
+   */
   onPageChange(page: number) {
     if (page >= 0 && page < this.totalPages) {
       this.currentPage = page;
-      // Si une recherche est en cours, on applique le changement de page sur les résultats filtrés
-      if (this.searchTerm) {
-        this.filterDashboard();
-      } else {
-        this.updateVisibleOffers();
-      }
+      this.applyFilterAndPagination();
+      // Optionnel : Scroll vers le haut de la liste
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  /**
+   * Ouvre/Ferme la sidebar sur mobile
+   */
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  viewOffer(id: number | undefined) {
+    if (id) {
+      this.router.navigate(['/offers', id]);
     }
   }
 
   logout() {
     this.auth.logout();
+    localStorage.clear();
     this.router.navigate(['/login']);
+  }
+
+  // Helper pour générer le tableau des numéros de page dans le HTML
+  getPagesArray(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i);
   }
 }

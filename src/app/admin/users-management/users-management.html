@@ -1,0 +1,304 @@
+<div class="main-admin-layout">
+  <aside class="sidebar-fixed">
+    <div class="sidebar-header">
+      <div class="logo-badge">L</div>
+      <span class="logo-text">LORIE <small>Admin</small></span>
+    </div>
+    <nav class="sidebar-content">
+      <ul class="sidebar-links">
+        <li><a routerLink="/admin/dashboard" routerLinkActive="active"><span class="nav-icon">📊</span><span class="nav-text">Tableau de bord</span></a></li>
+        <li><a routerLink="/admin/ads" routerLinkActive="active"><span class="nav-icon">🏠</span><span class="nav-text">Gestion Annonces</span></a></li>
+        <li><a routerLink="/admin/users" routerLinkActive="active" class="active"><span class="nav-icon">👥</span><span class="nav-text">Gestion Membres</span></a></li>
+        <li class="separator"></li>
+        <li><a routerLink="/admin/reports" routerLinkActive="active"><span class="nav-icon">📢</span><span class="nav-text">Signalements</span></a></li>
+        <li><a routerLink="/profile" routerLinkActive="active"><span class="nav-icon">👤</span><span class="nav-text">Mon Profil</span></a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout-sidebar" (click)="logout()">
+        <div class="logout-icon-wrapper"><span>🚪</span></div>
+        <span class="nav-text">Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="content-area-full">
+    <div class="users-container">
+      
+      <header class="page-header">
+        <div class="header-left">
+          <a routerLink="/admin/dashboard" class="btn-back">
+            <span class="icon">←</span>
+            <span>Retour au Dashboard</span>
+          </a>
+
+          <div class="breadcrumb">Administration / Utilisateurs</div>
+          <h1>Répertoire de la Communauté <span class="badge-count">{{ users.length }}</span></h1>
+          <p class="subtitle">Gérez les accès et surveillez l'activité des membres.</p>
+        </div>
+        
+        <div class="header-right">
+          <div class="search-glass">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Rechercher un membre...">
+          </div>
+          <button class="btn-action primary">
+            <span>📥</span> Export Data
+          </button>
+        </div>
+      </header>
+
+      <div class="modern-table-wrapper">
+        <table class="lorie-table">
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Informations Contact</th>
+              <th>Type de profil</th>
+              <th>Inscription</th>
+              <th>État du compte</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of users" class="user-row">
+              <td class="col-user">
+                <div class="user-profile">
+                  <div class="avatar-gradient" [attr.data-letters]="u.nom.charAt(0) + u.prenom.charAt(0)">
+                    {{ u.nom.charAt(0) }}{{ u.prenom.charAt(0) }}
+                  </div>
+                  <div class="user-name-info">
+                    <span class="full-name">{{ u.nom }} {{ u.prenom }}</span>
+                    <span class="user-id">#USR-{{ u.id }}</span>
+                  </div>
+                </div>
+              </td>
+              
+              <td class="col-contact">
+                <div class="contact-pill">
+                  <span class="email-text">{{ u.email }}</span>
+                  <span class="phone-sub">{{ u.telephone }}</span>
+                </div>
+              </td>
+
+              <td class="col-role">
+                <div class="role-chip" [ngClass]="u.role">
+                  <span class="role-dot"></span>
+                  {{ u.role === 'OWNER' ? 'Propriétaire' : 'Locataire' }}
+                </div>
+              </td>
+
+              <td class="col-date">
+                <span class="date-display">{{ u.dateInscription | date:'mediumDate' }}</span>
+              </td>
+
+              <td class="col-status">
+                <span class="status-pill" [ngClass]="u.actif ? 'is-active' : 'is-suspended'">
+                  {{ u.actif ? 'Opérationnel' : 'Suspendu' }}
+                </span>
+              </td>
+
+              <td class="col-actions">
+                <div class="action-buttons-flex">
+                  <button (click)="voirDetails(u.id)" class="btn-iconic view" title="Détails">
+                    👁️
+                  </button>
+                  <button (click)="toggleStatus(u.id)" 
+                          class="btn-iconic"
+                          [ngClass]="u.actif ? 'ban' : 'unban'"
+                          [title]="u.actif ? 'Suspendre' : 'Réactiver'">
+                    {{ u.actif ? '🚫' : '✅' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="users.length === 0">
+              <td colspan="6" class="empty-state">
+                <div class="empty-ui">
+                  <div class="empty-icon">👥</div>
+                  <h3>Aucun membre trouvé</h3>
+                  <p>La base de données est actuellement vide ou aucun résultat ne correspond.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :host {
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text-main: #0f172a;
+    --text-sub: #64748b;
+    --bg-main: #f8fafc;
+    --glass-border: rgba(226, 232, 240, 0.8);
+  }
+
+  .main-admin-layout { 
+    display: flex; 
+    min-height: 100vh; 
+    background: var(--bg-main); 
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  /* SIDEBAR REVISITÉE */
+  .sidebar-fixed { 
+    width: 260px; 
+    background: #ffffff; 
+    border-right: 1px solid var(--glass-border); 
+    position: fixed; 
+    height: 100vh; 
+    display: flex; 
+    flex-direction: column; 
+    z-index: 100;
+  }
+
+  .sidebar-header { 
+    padding: 30px 24px; 
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+  }
+
+  .logo-badge { 
+    background: linear-gradient(135deg, var(--primary), #1d4ed8);
+    color: white; 
+    width: 40px; height: 40px; 
+    display: flex; align-items: center; justify-content: center; 
+    border-radius: 12px; font-weight: 800; font-size: 20px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+
+  .logo-text { font-weight: 800; font-size: 18px; color: var(--text-main); letter-spacing: -0.5px; }
+  .logo-text small { display: block; font-size: 10px; color: var(--primary); text-transform: uppercase; margin-top: -4px; }
+
+  .sidebar-links { list-style: none; padding: 0 16px; margin: 0; }
+  .sidebar-links li a { 
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; 
+    text-decoration: none; color: var(--text-sub); font-weight: 600; 
+    border-radius: 12px; transition: all 0.2s; font-size: 14px;
+  }
+  .sidebar-links li a:hover { background: var(--primary-light); color: var(--primary); }
+  .sidebar-links li a.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+
+  /* MAIN AREA */
+  .content-area-full { margin-left: 260px; flex: 1; padding: 40px; }
+
+  /* HEADER & RETOUR */
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    width: fit-content;
+    transition: all 0.2s ease;
+  }
+  .btn-back:hover { background: var(--primary-light); color: var(--primary); }
+  .btn-back .icon { font-size: 16px; transition: transform 0.2s; }
+  .btn-back:hover .icon { transform: translateX(-4px); }
+
+  .breadcrumb { font-size: 12px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .page-header h1 { font-size: 32px; font-weight: 800; color: var(--text-main); margin: 0; letter-spacing: -1px; }
+  .badge-count { font-size: 14px; background: #e2e8f0; color: var(--text-sub); padding: 4px 12px; border-radius: 20px; vertical-align: middle; margin-left: 10px; }
+  .subtitle { color: var(--text-sub); margin-top: 8px; font-size: 15px; }
+
+  .header-right { display: flex; gap: 16px; align-items: center; }
+  .search-glass { 
+    background: white; border: 1px solid var(--glass-border); 
+    border-radius: 16px; padding: 0 16px; display: flex; align-items: center; width: 300px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+  }
+  .search-glass input { border: none; padding: 12px; outline: none; width: 100%; font-family: inherit; font-size: 14px; }
+
+  .btn-action.primary { 
+    background: var(--text-main); color: white; border: none; padding: 12px 24px; 
+    border-radius: 16px; font-weight: 700; cursor: pointer; transition: 0.3s;
+  }
+  .btn-action.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+
+  /* MODERN TABLE */
+  .modern-table-wrapper { 
+    background: white; border-radius: 24px; border: 1px solid var(--glass-border);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.04); overflow: hidden; margin-top: 40px;
+  }
+  .lorie-table { width: 100%; border-collapse: collapse; }
+  .lorie-table th { 
+    text-align: left; padding: 20px 24px; background: #fcfdfe;
+    font-size: 11px; font-weight: 800; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .user-row { transition: all 0.2s; border-bottom: 1px solid #f1f5f9; }
+  .user-row:hover { background: #f8faff; }
+
+  /* USER CELL */
+  .col-user { padding: 20px 24px; }
+  .user-profile { display: flex; align-items: center; gap: 15px; }
+  .avatar-gradient { 
+    width: 48px; height: 48px; border-radius: 16px;
+    background: linear-gradient(135deg, #60a5fa, #2563eb);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .full-name { display: block; font-weight: 700; color: var(--text-main); font-size: 15px; }
+  .user-id { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+
+  /* ROLE CHIP */
+  .role-chip { 
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
+  }
+  .role-chip.OWNER { background: #fff7ed; color: #c2410c; }
+  .role-chip.TENANT { background: #f0fdf4; color: #15803d; }
+  .role-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* STATUS PILL */
+  .status-pill { 
+    padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .is-active { background: #dcfce7; color: #166534; }
+  .is-suspended { background: #fee2e2; color: #991b1b; }
+
+  /* ACTIONS */
+  .action-buttons-flex { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-iconic { 
+    width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--glass-border);
+    background: white; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .btn-iconic:hover { transform: scale(1.1); background: var(--bg-main); }
+  .btn-iconic.view { color: var(--primary); }
+  .btn-iconic.ban { color: var(--danger); border-color: #fecaca; }
+  .btn-iconic.unban { color: var(--success); border-color: #bbf7d0; }
+
+  /* EMPTY STATE */
+  .empty-ui { padding: 60px; text-align: center; }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-ui h3 { font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+  .empty-ui p { color: var(--text-sub); }
+
+  /* LOGOUT BUTTON */
+  .btn-logout-sidebar { 
+    margin: 20px; padding: 12px; border: 1px solid #fee2e2; 
+    background: #fff; color: var(--danger); border-radius: 16px; 
+    font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    transition: 0.3s;
+  }
+  .btn-logout-sidebar:hover { background: #fff1f1; }
+</style>

@@ -1,1 +1,81 @@
 @import "tailwindcss";
+
+/* --- VARIABLES GLOBALES LORIE --- */
+:root {
+  --sidebar-width: 260px;
+  --sidebar-color: #ffffff;
+  --primary-blue: #2563eb;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- LAYOUT DE BASE --- */
+.main-admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+/* Sidebar qui s'adapte */
+.sidebar-fixed {
+  width: var(--sidebar-width);
+  background: var(--sidebar-color);
+  border-right: 1px solid #e2e8f0;
+  position: fixed;
+  height: 100vh;
+  z-index: 1000;
+  transition: var(--transition);
+}
+
+/* Zone de contenu qui pousse la sidebar */
+.content-area-full {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  padding: 30px;
+  transition: var(--transition);
+}
+
+/* --- MEDIA QUERIES (LA MAGIE DU MOBILE) --- */
+
+@media (max-width: 1024px) {
+  :root { --sidebar-width: 80px; } /* Sidebar réduite sur Tablette */
+  .nav-text, .sidebar-header h2 { display: none; } /* On cache le texte */
+}
+
+@media (max-width: 768px) {
+  .main-admin-layout { flex-direction: column; }
+  
+  .sidebar-fixed {
+    position: sticky; /* La sidebar devient une barre de navigation haute */
+    top: 0;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .sidebar-links {
+    display: flex;
+    flex-direction: row; /* Liens alignés horizontalement sur mobile */
+    justify-content: space-around;
+    padding: 10px 0;
+  }
+
+  .content-area-full {
+    margin-left: 0; /* Plus de marge à gauche sur mobile */
+    padding: 15px;
+  }
+}
+
+.ads-grid-client {
+  display: grid;
+  /* Crée automatiquement autant de colonnes de 300px que possible */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
+  padding: 20px;
+}
+
+@media (max-width: 480px) {
+  .ads-grid-client {
+    grid-template-columns: 1fr; /* Une seule colonne sur petit téléphone */
+  }
+}

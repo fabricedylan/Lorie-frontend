@@ -1,0 +1,271 @@
+<div class="flex flex-col md:flex-row min-h-screen bg-[#f8fafc] font-sans">
+  
+  <div class="md:hidden flex items-center justify-between p-4 bg-white border-b border-gray-200 sticky top-0 z-[1001] shadow-sm">
+    <div class="logo-badge">{{ isAdmin ? 'A' : 'L' }}</div>
+    <div class="flex items-center gap-4">
+      <span class="text-xs font-bold text-slate-500">{{ isAdmin ? 'Admin' : 'Mon Espace' }}</span>
+      <button (click)="isMenuOpen = !isMenuOpen" class="text-2xl p-2 focus:outline-none text-slate-700">
+        {{ isMenuOpen ? '✕' : '☰' }}
+      </button>
+    </div>
+  </div>
+
+  <aside [class.translate-x-0]="isMenuOpen" [class.-translate-x-full]="!isMenuOpen" 
+         class="fixed md:static inset-y-0 left-0 w-72 md:w-64 bg-white border-r border-gray-200 flex flex-col z-[1050] transition-transform duration-300 md:translate-x-0 shadow-2xl md:shadow-none">
+    
+    <div class="hidden md:flex py-10 justify-center">
+      <div class="logo-badge">{{ isAdmin ? 'A' : 'L' }}</div>
+    </div>
+
+    <nav class="flex-1 px-4 overflow-y-auto">
+      <ul class="space-y-1">
+        <p class="text-[10px] font-black text-slate-400 uppercase px-4 mb-2 tracking-widest">Menu Principal</p>
+        
+        <li>
+          <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">Vue d'ensemble</span>
+          </a>
+        </li>
+
+        <ng-container *ngIf="isAdmin">
+          <li>
+            <a routerLink="/admin/ads" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">🏠</span>
+              <span class="nav-text">Toutes les Annonces</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/users" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">👥</span>
+              <span class="nav-text">Gestion Membres</span>
+            </a>
+          </li>
+        </ng-container>
+
+        <ng-container *ngIf="!isAdmin">
+          <li>
+            <a routerLink="/my-ads" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">✨</span>
+              <span class="nav-text">Mes Annonces</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/messages" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">💬</span>
+              <span class="nav-text">Messages</span>
+            </a>
+          </li>
+        </ng-container>
+
+        <li class="h-[1px] bg-gray-100 my-4 mx-2"></li>
+        <li>
+          <a routerLink="/profile" routerLinkActive="active" class="nav-link">
+            <span class="nav-icon">👤</span>
+            <span class="nav-text">Mon Profil</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="p-6 border-t border-gray-50 bg-slate-50/50">
+      <button class="btn-logout-sidebar w-full" (click)="logout()">
+        <div class="logout-icon-wrapper">🚪</div>
+        <span class="font-bold">Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <div *ngIf="isMenuOpen" (click)="isMenuOpen = false" class="fixed inset-0 bg-black/20 z-[1040] md:hidden backdrop-blur-sm"></div>
+
+  <main class="flex-1 w-full min-h-screen">
+    
+    <div class="p-4 md:p-10 max-w-7xl mx-auto" *ngIf="!chargement">
+      
+      <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="flex items-center gap-2 text-[10px] font-black text-blue-500 uppercase tracking-[0.2em] mb-2">
+            <span class="dot pulse"></span>
+            <span>{{ isAdmin ? 'Administration Centrale' : 'Espace Bailleur' }}</span>
+          </div>
+          <h1 class="text-3xl font-black text-slate-900 tracking-tight">
+            {{ isAdmin ? "Vue d'ensemble du Parc" : "Bonjour, Dylan 👋" }}
+          </h1>
+          <p class="text-slate-500 text-sm mt-1 font-medium">Voici ce qu'il se passe sur vos propriétés aujourd'hui.</p>
+        </div>
+        
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="search-container flex-1 sm:w-72">
+            <span class="text-slate-400">🔍</span>
+            <input type="text" placeholder="Rechercher...">
+          </div>
+          <button class="btn-refresh" (click)="chargerStats()">🔄 Actualiser</button>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="card-kpi blue-gradient">
+          <div class="z-10">
+            <p class="text-[10px] uppercase font-black opacity-70 tracking-widest mb-1">Total {{ isAdmin ? 'Annonces' : 'Mes Biens' }}</p>
+            <h2 class="text-4xl font-black leading-none">{{ stats.totalAnnonces }}</h2>
+          </div>
+          <div class="text-5xl opacity-20 absolute -right-2 -bottom-2">🏠</div>
+        </div>
+
+        <div class="card-kpi amber-gradient">
+          <div class="z-10">
+            <p class="text-[10px] uppercase font-black opacity-70 tracking-widest mb-1">En attente</p>
+            <h2 class="text-4xl font-black leading-none">{{ stats.annoncesEnAttente }}</h2>
+          </div>
+          <div class="text-5xl opacity-20 absolute -right-2 -bottom-2">⏳</div>
+        </div>
+
+        <div class="card-kpi green-gradient">
+          <div class="z-10">
+            <p class="text-[10px] uppercase font-black opacity-70 tracking-widest mb-1">{{ isAdmin ? 'Membres' : 'Vues' }}</p>
+            <h2 class="text-4xl font-black leading-none">{{ isAdmin ? stats.totalUtilisateurs : '1.2k' }}</h2>
+          </div>
+          <div class="text-5xl opacity-20 absolute -right-2 -bottom-2">{{ isAdmin ? '👥' : '👁️' }}</div>
+        </div>
+
+        <div *ngIf="isAdmin" class="card-kpi dark-gradient">
+          <div class="z-10">
+            <p class="text-[10px] uppercase font-black opacity-70 tracking-widest mb-1">Revenu Mensuel</p>
+            <h2 class="text-4xl font-black leading-none">{{ stats.revenuMensuel }}</h2>
+          </div>
+          <div class="text-5xl opacity-20 absolute -right-2 -bottom-2">💰</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <section class="lg:col-span-2 bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm">
+          <div class="flex justify-between items-center mb-8">
+            <h3 class="font-black text-xl text-slate-800 tracking-tight">
+              {{ isAdmin ? '⚡ Validation Rapide' : '✨ Mes dernières annonces' }}
+            </h3>
+            <button class="text-blue-600 text-xs font-black uppercase tracking-widest hover:underline">Voir tout</button>
+          </div>
+
+          <div class="space-y-4">
+            <div *ngFor="let offer of recentOffers" class="offer-item group">
+              <div class="offer-thumb shrink-0" [style.background-image]="'url(' + offer.image + ')'"></div>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-slate-800 truncate">{{ offer.titre }}</p>
+                <div class="flex items-center gap-2 mt-1">
+                   <span class="text-[10px] font-bold px-2 py-0.5 bg-slate-100 rounded text-slate-500 uppercase">{{ offer.ville }}</span>
+                   <span class="text-xs text-blue-600 font-black">{{ offer.prix | number }} FCFA</span>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <ng-container *ngIf="isAdmin">
+                  <button class="btn-action approve">✓</button>
+                  <button class="btn-action reject">✕</button>
+                </ng-container>
+                <button class="btn-action view">👁️</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="space-y-8">
+          <div class="bg-indigo-900 rounded-[2rem] p-8 text-white relative overflow-hidden shadow-xl shadow-indigo-200">
+             <div class="relative z-10">
+                <h4 class="font-black text-lg mb-2 text-indigo-200 uppercase tracking-tighter">Support Lorie</h4>
+                <p class="text-sm opacity-80 mb-6">Besoin d'aide pour vos annonces ou votre compte ?</p>
+                <button class="w-full bg-white text-indigo-900 py-3 rounded-2xl font-black text-sm transition-transform active:scale-95">Contacter l'assistance</button>
+             </div>
+             <div class="absolute -right-10 -top-10 text-9xl opacity-10">💬</div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center justify-center h-[70vh]" *ngIf="chargement">
+      <div class="spinner mb-6"></div>
+      <p class="text-slate-400 font-black tracking-widest text-xs uppercase animate-pulse">Chargement sécurisé...</p>
+    </div>
+
+  </main>
+</div>
+
+<style>
+  /* --- CUSTOM PROPERTIES --- */
+  :host { --primary: #2563eb; }
+
+  .logo-badge { 
+    background: var(--primary); color: white; width: 50px; height: 50px; 
+    display: flex; align-items: center; justify-content: center; 
+    border-radius: 18px; font-weight: 950; font-size: 24px; 
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3); 
+  }
+
+  /* --- NAVIGATION --- */
+  .nav-link {
+    display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+    text-decoration: none; color: #64748b; font-weight: 800;
+    border-radius: 18px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 0.95rem;
+  }
+  .nav-link:hover { color: var(--primary); background: #f1f5f9; transform: translateX(5px); }
+  .nav-link.active { background: #eff6ff; color: var(--primary); border-right: 4px solid var(--primary); border-radius: 18px 4px 4px 18px; }
+
+  /* --- SEARCH & BUTTONS --- */
+  .search-container {
+    display: flex; align-items: center; background: white;
+    border: 2px solid #f1f5f9; border-radius: 20px; padding: 0 20px;
+    transition: all 0.3s ease;
+  }
+  .search-container:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 15px 30px -10px rgba(37, 99, 235, 0.1); }
+  .search-container input { border: none; outline: none; padding: 14px 10px; width: 100%; font-size: 0.9rem; font-weight: 700; color: #1e293b; }
+
+  .btn-refresh {
+    background: #f1f5f9; border: none; padding: 14px 24px;
+    border-radius: 20px; font-weight: 900; font-size: 0.8rem; text-transform: uppercase;
+    transition: 0.3s; cursor: pointer; color: #475569;
+  }
+  .btn-refresh:hover { background: #e2e8f0; color: #1e293b; }
+
+  /* --- KPI CARDS --- */
+  .card-kpi { 
+    position: relative; padding: 30px; border-radius: 2.5rem; color: white; 
+    overflow: hidden; transition: 0.3s; 
+  }
+  .card-kpi:hover { transform: translateY(-10px); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.2); }
+  
+  .blue-gradient { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+  .amber-gradient { background: linear-gradient(135deg, #f59e0b, #facc15); }
+  .green-gradient { background: linear-gradient(135deg, #059669, #10b981); }
+  .dark-gradient { background: linear-gradient(135deg, #1e293b, #334155); }
+
+  /* --- OFFERS --- */
+  .offer-item {
+    display: flex; align-items: center; padding: 16px;
+    background: #f8fafc; border: 2px solid transparent;
+    border-radius: 1.5rem; transition: 0.3s;
+  }
+  .offer-item:hover { background: white; border-color: #e2e8f0; transform: scale(1.02); shadow: 0 10px 20px rgba(0,0,0,0.05); }
+  .offer-thumb { width: 55px; height: 55px; border-radius: 14px; background-size: cover; background-position: center; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+  .btn-action { width: 40px; height: 40px; border: none; border-radius: 14px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+  .btn-action.approve { background: #dcfce7; color: #15803d; }
+  .btn-action.reject { background: #fee2e2; color: #b91c1c; }
+  .btn-action.view { background: #f1f5f9; color: #475569; }
+
+  /* --- ANIMATIONS --- */
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; }
+  .pulse { animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
+  
+  .spinner { width: 50px; height: 50px; border: 6px solid #f1f5f9; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Sidebar Footer Button */
+  .btn-logout-sidebar {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    background: white; border: 2px solid #fee2e2; color: #ef4444;
+    border-radius: 16px; transition: 0.3s; cursor: pointer;
+  }
+  .btn-logout-sidebar:hover { background: #fee2e2; transform: translateY(-2px); }
+  .logout-icon-wrapper { background: #fef2f2; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+</style>
